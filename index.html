@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lectura Rítmica · 2n ESO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=IM+Fell+English:ital@0;1&family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f0e8; --parchment: #ede5d0; --ink: #1a1208;
+    --burgundy: #7a1f2e; --gold: #b8952a; --shadow: rgba(26,18,8,.15);
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    background:var(--cream);
+    background-image:url("data:image/svg+xml,%3Csvg width='300' height='300' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+    color:var(--ink); font-family:'Cormorant Garamond',serif; min-height:100vh;
+  }
+  header {
+    text-align:center; padding:1.8rem 1rem 1.2rem;
+    border-bottom:2px solid var(--gold); position:relative;
+  }
+  header::before,header::after { content:'𝄞'; font-size:1.8rem; color:var(--gold); position:absolute; top:1.8rem; }
+  header::before { left:1.5rem; } header::after { right:1.5rem; }
+  header h1 { font-family:'Playfair Display',serif; font-size:2rem; font-weight:700; letter-spacing:.04em; }
+  header p  { font-family:'IM Fell English',serif; font-style:italic; color:var(--burgundy); font-size:1rem; margin-top:.25rem; }
+
+  .container { max-width:820px; margin:0 auto; padding:2rem 1.5rem 5rem; width:100%; }
+
+  .card {
+    background:#fffdf7; border:1px solid rgba(184,149,42,.3); border-radius:4px;
+    padding:2rem; box-shadow:0 2px 16px var(--shadow); margin-bottom:1.5rem;
+    animation:fadeIn .4s ease both;
+  }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  .form-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; }
+  @media(max-width:560px){ .form-grid{ grid-template-columns:1fr; } }
+
+  label { display:block; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; color:var(--burgundy); margin-bottom:.3rem; font-weight:500; }
+  input,select {
+    width:100%; padding:.5rem .75rem; border:1px solid rgba(184,149,42,.4); border-radius:3px;
+    background:var(--cream); font-family:'Cormorant Garamond',serif; font-size:1rem; color:var(--ink);
+    transition:border-color .2s,box-shadow .2s;
+  }
+  input:focus,select:focus { outline:none; border-color:var(--gold); box-shadow:0 0 0 2px rgba(184,149,42,.15); }
+
+  .btn {
+    display:inline-flex; align-items:center; gap:.4rem; padding:.6rem 1.4rem;
+    border-radius:3px; border:none; cursor:pointer; font-family:'Cormorant Garamond',serif;
+    font-size:1rem; font-weight:500; letter-spacing:.03em; transition:all .2s;
+  }
+  .btn-primary { background:var(--burgundy); color:#fff; }
+  .btn-primary:hover { background:#9a2538; box-shadow:0 2px 8px rgba(122,31,46,.3); }
+  .btn-play { background:var(--ink); color:var(--cream); font-size:.92rem; padding:.5rem 1.2rem; }
+  .btn-play:hover { background:#3a2e1a; }
+  .btn-play:disabled { opacity:.4; cursor:not-allowed; }
+  .btn-answer {
+    padding:.55rem 1.3rem; font-size:.95rem; border:1.5px solid; border-radius:3px;
+    background:transparent; cursor:pointer; font-family:'Cormorant Garamond',serif;
+    font-weight:500; transition:all .2s;
+  }
+  .btn-yes { border-color:var(--ink); color:var(--ink); }
+  .btn-yes:hover { background:var(--ink); color:var(--cream); }
+  .btn-no  { border-color:var(--burgundy); color:var(--burgundy); }
+  .btn-no:hover  { background:var(--burgundy); color:#fff; }
+  .btn-answer:disabled { opacity:.35; cursor:not-allowed; pointer-events:none; }
+  .btn-submit { background:var(--gold); color:var(--ink); font-weight:600; font-size:1.05rem; padding:.7rem 2rem; }
+  .btn-submit:hover { background:#c9a430; }
+  .btn-nav { background:none; border:1.5px solid rgba(184,149,42,.5); color:var(--ink); padding:.5rem 1.1rem; font-size:1rem; font-family:'Cormorant Garamond',serif; }
+  .btn-nav:hover { border-color:var(--gold); background:rgba(184,149,42,.08); }
+  .btn-nav:disabled { opacity:.25; cursor:not-allowed; }
+
+  .compas-badge {
+    display:inline-block; background:var(--burgundy); color:#fff;
+    font-size:.75rem; padding:.15rem .5rem; border-radius:2px;
+    letter-spacing:.06em; vertical-align:middle; margin-left:.5rem;
+  }
+
+  /* ── fragment screen ── */
+  #exercise-section { display:none; }
+  .frag-screen {
+    background:#fffdf7; border:1px solid rgba(184,149,42,.3); border-radius:4px;
+    padding:1.8rem 2rem 1.5rem; box-shadow:0 2px 16px var(--shadow);
+    animation:fadeIn .3s ease both;
+  }
+  .frag-top { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem; margin-bottom:1.3rem; }
+  .frag-title  { font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:600; }
+  .frag-counter{ font-family:'IM Fell English',serif; font-style:italic; color:#888; font-size:.9rem; }
+
+  .mono-wrap { overflow-x:auto; margin-bottom:1.3rem; padding:.5rem 0; }
+  .mono-wrap svg { display:block; max-width:100%; }
+
+  .answer-area { display:flex; align-items:center; gap:.8rem; flex-wrap:wrap; }
+  .answer-label { font-style:italic; font-size:.9rem; color:#666; }
+
+  .feedback {
+    font-family:'Playfair Display',serif; font-style:italic; font-size:.95rem;
+    padding:.25rem .8rem; border-radius:2px; animation:pop .3s ease;
+  }
+  @keyframes pop { 0%{transform:scale(.85);opacity:0} 100%{transform:scale(1);opacity:1} }
+  .feedback.correct { color:#2a6e1f; background:rgba(42,110,31,.1); border:1px solid rgba(42,110,31,.25); }
+  .feedback.wrong   { color:var(--burgundy); background:rgba(122,31,46,.1); border:1px solid rgba(122,31,46,.25); }
+
+  /* ── navigation ── */
+  .nav-bar {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-top:1.4rem; padding-top:1rem; border-top:1px solid rgba(184,149,42,.2);
+  }
+  .nav-dots { display:flex; gap:.4rem; flex-wrap:wrap; justify-content:center; }
+  .nav-dot {
+    width:11px; height:11px; border-radius:50%; cursor:pointer; transition:all .2s;
+    background:rgba(184,149,42,.2); border:1.5px solid rgba(184,149,42,.35);
+  }
+  .nav-dot.current  { background:var(--burgundy); border-color:var(--burgundy); transform:scale(1.2); }
+  .nav-dot.answered { background:rgba(42,110,31,.4); border-color:rgba(42,110,31,.6); }
+  .nav-dot.answered.current { background:var(--burgundy); border-color:var(--burgundy); }
+
+  /* ── score / submit ── */
+  .ornament { text-align:center; color:var(--gold); letter-spacing:.5rem; font-size:1.1rem; margin:1.4rem 0; }
+  .score-bar { text-align:center; padding:1.2rem; font-family:'Playfair Display',serif; }
+  .score-num  { font-size:3rem; font-weight:700; color:var(--burgundy); }
+  .score-label{ font-style:italic; color:var(--ink); font-size:1.05rem; }
+
+  /* ── admin ── */
+  #admin-btn {
+    position:fixed; bottom:1rem; right:1rem; opacity:.28; font-size:.72rem;
+    background:none; border:1px solid var(--ink); padding:.22rem .55rem; border-radius:2px;
+    cursor:pointer; color:var(--ink); font-family:'Cormorant Garamond',serif; transition:opacity .2s;
+  }
+  #admin-btn:hover { opacity:1; }
+  .modal-overlay {
+    position:fixed; inset:0; background:rgba(26,18,8,.6); backdrop-filter:blur(3px);
+    z-index:100; display:flex; align-items:center; justify-content:center;
+  }
+  .modal {
+    background:#fffdf7; border:1px solid var(--gold); border-radius:4px;
+    padding:2rem; min-width:300px; max-width:95vw; max-height:90vh;
+    overflow-y:auto; box-shadow:0 8px 40px rgba(0,0,0,.3);
+  }
+  .modal h2 { font-family:'Playfair Display',serif; color:var(--burgundy); margin-bottom:1rem; }
+  table { width:100%; border-collapse:collapse; font-size:.83rem; }
+  th { background:var(--burgundy); color:#fff; padding:.4rem .6rem; text-align:left; }
+  td { padding:.35rem .6rem; border-bottom:1px solid rgba(184,149,42,.2); }
+  tr:nth-child(even) td { background:rgba(237,229,208,.4); }
+
+  .hidden { display:none !important; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+  .playing { animation:pulse .55s infinite; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Lectura Rítmica</h1>
+  <p>Exercici d'identificació de fragments musicals · 2n ESO</p>
+</header>
+
+<div class="container">
+
+  <!-- LOGIN -->
+  <div class="card" id="login-section">
+    <div style="font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--burgundy);border-bottom:1px solid rgba(184,149,42,.3);padding-bottom:.5rem;margin-bottom:1.2rem;">
+      Identificació de l'alumne/a
+    </div>
+    <div class="form-grid">
+      <div><label for="inp-nom">Nom</label><input type="text" id="inp-nom" placeholder="El teu nom" autocomplete="given-name"></div>
+      <div><label for="inp-cognom">Cognom</label><input type="text" id="inp-cognom" placeholder="El teu cognom" autocomplete="family-name"></div>
+      <div>
+        <label for="inp-grup">Grup</label>
+        <select id="inp-grup">
+          <option value="">— Tria el grup —</option>
+          <option value="2n ESO C">2n ESO C</option>
+          <option value="2n ESO D">2n ESO D</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:1.2rem;">
+      <button class="btn btn-primary" onclick="startExercise()">Començar l'exercici →</button>
+    </div>
+    <p id="login-error" style="color:var(--burgundy);font-style:italic;margin-top:.6rem;font-size:.9rem;"></p>
+  </div>
+
+  <!-- EXERCISE -->
+  <div id="exercise-section">
+    <div class="frag-screen" id="frag-screen"></div>
+    <div class="ornament" id="ornament-submit" style="display:none">· · ✦ · ·</div>
+    <div class="card" id="submit-area" style="display:none;text-align:center;">
+      <div class="score-bar">
+        <div class="score-num"><span id="score-val">0</span>/10</div>
+        <div class="score-label">respostes correctes</div>
+      </div>
+      <p id="submit-msg" style="margin-top:.5rem;font-style:italic;color:var(--burgundy);">Enviant resultats…</p>
+    </div>
+  </div>
+
+</div>
+
+<button id="admin-btn" onclick="openAdmin()">Admin</button>
+
+<!-- ADMIN MODAL -->
+<div class="modal-overlay hidden" id="admin-modal">
+  <div class="modal">
+    <h2>Panell d'administrador</h2>
+    <div id="admin-login-area">
+      <label for="admin-pass">Contrasenya</label>
+      <input type="password" id="admin-pass" placeholder="••••••" style="margin:.4rem 0 .8rem;">
+      <br><button class="btn btn-primary" onclick="checkAdminPass()">Accedir</button>
+      <p id="admin-error" style="color:var(--burgundy);font-style:italic;margin-top:.5rem;font-size:.9rem;"></p>
+    </div>
+    <div id="admin-results-area" class="hidden">
+      <p style="margin-bottom:.8rem;font-style:italic;font-size:.9rem;">Resultats guardats:</p>
+      <div id="admin-table-wrap"><p style="color:#888;">Carregant…</p></div>
+      <div style="margin-top:1rem;display:flex;gap:.7rem;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="loadAdminData()">↻ Actualitzar</button>
+        <button class="btn" style="border:1px solid var(--ink);" onclick="closeAdmin()">Tancar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// CONFIG
+// ════════════════════════════════════════════════════════
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyyrHv1TzpVG_1NCFxg8giZhvhZHztbv24aRn4HhmEWAAuMI_2zN4MC64NV9gU3gWvO0Q/exec';
+const ADMIN_PASS = '080672';
+
+// ════════════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════════════
+const rand  = a => a[Math.floor(Math.random()*a.length)];
+const isRest = t => ['qr','er','sr','dqr'].includes(t);
+
+// Duration in quarter-note units
+const beatVal = t => ({q:1,e:.5,s:.25,qr:1,er:.5,sr:.25,dq:1.5,dqr:1.5}[t]||1);
+
+function shuffle(a){
+  const b=[...a];
+  for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}
+  return b;
+}
+
+// ════════════════════════════════════════════════════════
+// RHYTHM GENERATOR
+// ════════════════════════════════════════════════════════
+
+// ── 2/4 ──
+// Each measure = 2 beats. Each beat = 1 quarter-note unit.
+// Notes within a beat are beamed together.
+function genBeat24(){
+  return rand([
+    [{t:'q'}],
+    [{t:'qr'}],
+    [{t:'e'},{t:'e'}],
+    [{t:'er'},{t:'e'}],
+    [{t:'e'},{t:'er'}],
+    [{t:'s'},{t:'s'},{t:'e'}],
+    [{t:'e'},{t:'s'},{t:'s'}],
+    [{t:'s'},{t:'s'},{t:'s'},{t:'s'}],
+    [{t:'s'},{t:'s'},{t:'er'}],
+    [{t:'er'},{t:'s'},{t:'s'}],
+  ]);
+}
+function genMeasure24(){ return [...genBeat24(),...genBeat24()]; }
+
+// ── 6/8 ──
+// Each measure = 2 dotted-quarter beats. Each beat = 1.5 quarter-note units = 3 eighths.
+// Notes within a dotted-quarter beat are beamed together.
+function genBeat68(){
+  return rand([
+    [{t:'dq'}],
+    [{t:'dqr'}],
+    [{t:'e'},{t:'e'},{t:'e'}],
+    [{t:'er'},{t:'e'},{t:'e'}],
+    [{t:'e'},{t:'er'},{t:'e'}],
+    [{t:'e'},{t:'e'},{t:'er'}],
+    [{t:'dq'}],          // extra weight for dotted quarter
+    [{t:'e'},{t:'e'},{t:'e'}],
+  ]);
+}
+function genMeasure68(){ return [...genBeat68(),...genBeat68()]; }
+
+function genFragment(type){
+  return Array.from({length:4}, ()=> type==='24' ? genMeasure24() : genMeasure68());
+}
+
+// Mutate: change 1-2 notes to create "wrong" version
+// Keeps isRest status consistent so the measure structure stays plausible
+function mutateMeasures(measures, type){
+  const copy = measures.map(m=>m.map(n=>({...n})));
+  const notePool24  = ['q','e','s'];
+  const restPool24  = ['qr','er','sr'];
+  const notePool68  = ['dq','e'];
+  const restPool68  = ['dqr','er'];
+
+  const changes = Math.floor(Math.random()*2)+1;
+  for(let c=0;c<changes;c++){
+    const mi = Math.floor(Math.random()*copy.length);
+    const m  = copy[mi];
+    if(!m.length) continue;
+    const ni = Math.floor(Math.random()*m.length);
+    const orig = m[ni].t;
+    const pool = type==='24'
+      ? (isRest(orig) ? restPool24 : notePool24)
+      : (isRest(orig) ? restPool68 : notePool68);
+    let nw=orig, tries=0;
+    while(nw===orig && tries<20){ nw=rand(pool); tries++; }
+    m[ni]={t:nw};
+  }
+  return copy;
+}
+
+// ════════════════════════════════════════════════════════
+// MONOGRAM SVG RENDERER
+// Single horizontal line. All notes at fixed height on it.
+// ════════════════════════════════════════════════════════
+const MW     = 740;   // SVG width
+const MH     = 88;    // SVG height
+const LINE_Y = 48;    // y of the single line
+const NOTE_Y = LINE_Y;
+const STEM_H = 34;    // stem height (upward)
+const HRX    = 6.5;   // note head x-radius
+const HRY    = 4.5;   // note head y-radius
+const BEAM_H = 5;     // beam bar height
+const BGAP   = 3.5;   // gap between double beams
+const LPAD   = 52;    // left pad for clef + time-sig
+const INK    = '#1a1208';
+
+const svgLine  = (x1,x2) =>
+  `<line x1="${x1}" y1="${LINE_Y}" x2="${x2}" y2="${LINE_Y}" stroke="${INK}" stroke-width="1.6"/>`;
+
+const svgClef  = x => {
+  const y1=LINE_Y-17, y2=LINE_Y+17;
+  return `<line x1="${x}"   y1="${y1}" x2="${x}"   y2="${y2}" stroke="${INK}" stroke-width="3.6"/>
+          <line x1="${x+7}" y1="${y1}" x2="${x+7}" y2="${y2}" stroke="${INK}" stroke-width="3.6"/>`;
+};
+
+const svgTS = (x,type) => {
+  const top=type==='24'?'2':'6', bot=type==='24'?'4':'8';
+  return `<text x="${x}" y="${LINE_Y-5}"  font-size="17" font-weight="bold" font-family="serif" fill="${INK}" text-anchor="middle">${top}</text>
+          <text x="${x}" y="${LINE_Y+18}" font-size="17" font-weight="bold" font-family="serif" fill="${INK}" text-anchor="middle">${bot}</text>`;
+};
+
+const svgBL = (x,dbl=false) => {
+  const y1=LINE_Y-19, y2=LINE_Y+19;
+  return `<line x1="${x}"   y1="${y1}" x2="${x}"   y2="${y2}" stroke="${INK}" stroke-width="1.6"/>`
+       +(dbl?`<line x1="${x+4}" y1="${y1}" x2="${x+4}" y2="${y2}" stroke="${INK}" stroke-width="3.8"/>`:'');
+};
+
+// Note head on the line
+const svgHead = cx =>
+  `<ellipse cx="${cx}" cy="${NOTE_Y}" rx="${HRX}" ry="${HRY}" fill="${INK}" stroke="${INK}" stroke-width=".8" transform="rotate(-14 ${cx} ${NOTE_Y})"/>`;
+
+// Stem upward from right side of head
+const svgStem = cx => {
+  const sx=cx+HRX-1.5;
+  return `<line x1="${sx}" y1="${NOTE_Y-HRY+1}" x2="${sx}" y2="${NOTE_Y-HRY-STEM_H+1}" stroke="${INK}" stroke-width="1.8"/>`;
+};
+
+// Flags (for isolated beamable notes)
+const svgF1 = cx => {
+  const sx=cx+HRX-1.5, fy=NOTE_Y-HRY-STEM_H+1;
+  return `<path d="M${sx} ${fy} c 16,-5 16,17 2,23" stroke="${INK}" stroke-width="1.8" fill="none"/>`;
+};
+const svgF2 = cx => {
+  const sx=cx+HRX-1.5, fy=NOTE_Y-HRY-STEM_H+1;
+  return `<path d="M${sx} ${fy}    c 16,-5 16,17 2,23" stroke="${INK}" stroke-width="1.8" fill="none"/>
+          <path d="M${sx} ${fy+9}  c 16,-5 16,17 2,23" stroke="${INK}" stroke-width="1.8" fill="none"/>`;
+};
+
+// Augmentation dot
+const svgDot = cx =>
+  `<circle cx="${cx+HRX+6}" cy="${NOTE_Y-3}" r="2.6" fill="${INK}"/>`;
+
+// Rests — centered at cx, vertically around LINE_Y
+function svgQR(cx){
+  const x=cx, y=LINE_Y-8;
+  return `<path d="M${x+2},${y} l-4,5 l6,3 l-6,5 l3,4 l-2,3" stroke="${INK}" stroke-width="2.1" fill="none" stroke-linejoin="round"/>`;
+}
+function svgER(cx){
+  const x=cx, y=LINE_Y+3;
+  return `<circle cx="${x+3}" cy="${y-9}" r="3.1" fill="${INK}"/>
+          <path d="M${x+3},${y-9} l-9,17" stroke="${INK}" stroke-width="1.8" fill="none"/>`;
+}
+function svgSR(cx){
+  const x=cx, y=LINE_Y+3;
+  return `<circle cx="${x+3}" cy="${y-14}" r="2.7" fill="${INK}"/>
+          <circle cx="${x}"   cy="${y-5}"  r="2.7" fill="${INK}"/>
+          <path d="M${x+3},${y-14} l-9,21" stroke="${INK}" stroke-width="1.8" fill="none"/>`;
+}
+function svgDQR(cx){
+  return svgQR(cx)+`<circle cx="${cx+15}" cy="${LINE_Y-5}" r="2.6" fill="${INK}"/>`;
+}
+
+function drawRest(t,cx){
+  if(t==='qr')  return svgQR(cx);
+  if(t==='er')  return svgER(cx);
+  if(t==='sr')  return svgSR(cx);
+  if(t==='dqr') return svgDQR(cx);
+  return '';
+}
+
+// ── Beam logic ──
+// beatSize (in quarter-note units):
+//   2/4 → 1.0  (beam within each quarter beat)
+//   6/8 → 1.5  (beam within each dotted-quarter beat)
+function renderNotes(posNotes, type){
+  let s='';
+  const beatSize = type==='24' ? 1.0 : 1.5;
+  const beamable = t => t==='e' || t==='s';
+  const BEAM_Y = NOTE_Y - HRY - STEM_H + 1; // y of top beam
+
+  // Tag each note with its beat group index
+  let acc=0;
+  const tagged = posNotes.map(n=>{
+    const g=Math.floor((acc+0.0001)/beatSize);
+    const obj={...n,g};
+    acc+=beatVal(n.t);
+    return obj;
+  });
+
+  let i=0;
+  while(i<tagged.length){
+    const n=tagged[i];
+
+    // Rest
+    if(isRest(n.t)){ s+=drawRest(n.t,n.x); i++; continue; }
+
+    // Quarter or dotted quarter (standalone)
+    if(!beamable(n.t)){
+      s+=svgHead(n.x)+svgStem(n.x);
+      if(n.t==='dq') s+=svgDot(n.x);
+      i++; continue;
+    }
+
+    // Collect beamable run in same beat group
+    const grp=n.g;
+    let j=i;
+    const run=[];
+    while(j<tagged.length && beamable(tagged[j].t) && tagged[j].g===grp){
+      run.push(tagged[j]); j++;
+    }
+
+    if(run.length===1){
+      // Isolated note with flag
+      const r=run[0];
+      s+=svgHead(r.x)+svgStem(r.x);
+      s+= r.t==='s' ? svgF2(r.x) : svgF1(r.x);
+    } else {
+      // Beamed group
+      for(const r of run){ s+=svgHead(r.x)+svgStem(r.x); }
+
+      // Primary beam (all notes in group are ≥ eighth)
+      const bx1=run[0].x+HRX-1.5, bx2=run[run.length-1].x+HRX-1.5;
+      s+=`<rect x="${bx1}" y="${BEAM_Y}" width="${bx2-bx1}" height="${BEAM_H}" fill="${INK}" rx="1"/>`;
+
+      // Secondary beam for sixteenth runs
+      let k=0;
+      while(k<run.length){
+        if(run[k].t==='s'){
+          let k2=k;
+          while(k2<run.length && run[k2].t==='s') k2++;
+          const sx1=run[k].x+HRX-1.5, sx2=run[k2-1].x+HRX-1.5;
+          const by2=BEAM_Y+BEAM_H+BGAP;
+          if(sx1===sx2){
+            const hw=12, dir=k>0?-1:1;
+            s+=`<rect x="${dir>0?sx1:sx1-hw}" y="${by2}" width="${hw}" height="${BEAM_H}" fill="${INK}" rx="1"/>`;
+          } else {
+            s+=`<rect x="${sx1}" y="${by2}" width="${sx2-sx1}" height="${BEAM_H}" fill="${INK}" rx="1"/>`;
+          }
+          k=k2;
+        } else k++;
+      }
+    }
+    i=j;
+  }
+  return s;
+}
+
+function renderFragment(measures, type){
+  let s=`<svg width="${MW}" height="${MH}" viewBox="0 0 ${MW} ${MH}" xmlns="http://www.w3.org/2000/svg">`;
+  s+=`<rect width="${MW}" height="${MH}" fill="transparent"/>`;
+  s+=svgLine(8, MW-8);
+  s+=svgClef(14);
+  s+=svgTS(40, type);
+
+  const nM=measures.length;
+  const usableW=MW-LPAD-12;
+  const mW=usableW/nM;
+
+  for(let mi=0;mi<nM;mi++){
+    const mxStart=LPAD+mi*mW;
+    if(mi>0) s+=svgBL(mxStart);
+    const notes=measures[mi];
+    const totalB=notes.reduce((a,n)=>a+beatVal(n.t),0);
+    const mL=mxStart+10, mR=mxStart+mW-10, mU=mR-mL;
+    let bAcc=0;
+    const posNotes=notes.map(n=>{
+      const sl=mL+(bAcc/totalB)*mU;
+      const sr=mL+((bAcc+beatVal(n.t))/totalB)*mU;
+      bAcc+=beatVal(n.t);
+      return {t:n.t, x:(sl+sr)/2};
+    });
+    s+=renderNotes(posNotes, type);
+  }
+  s+=svgBL(LPAD+nM*mW, true);
+  s+='</svg>';
+  return s;
+}
+
+// ════════════════════════════════════════════════════════
+// AUDIO — Pure Web Audio API woodblock click
+// ════════════════════════════════════════════════════════
+
+// Woodblock: uniform click, always identical
+function playClick(ctx, when){
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.value = 1000;
+  gain.gain.setValueAtTime(0.6, when);
+  gain.gain.exponentialRampToValueAtTime(0.001, when + 0.055);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(when);
+  osc.stop(when + 0.06);
+}
+
+let audioCtx = null;
+
+async function playFragment(measures, type, btnEl){
+  // Create/resume AudioContext on user gesture
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if(audioCtx.state === 'suspended') await audioCtx.resume();
+
+  btnEl.disabled=true; btnEl.classList.add('playing'); btnEl.textContent='⏸ Reproduint…';
+
+  const BPM  = type==='24' ? 72 : 72;
+  const beat = 60/BPM; // seconds per quarter-note
+
+  const now = audioCtx.currentTime + 0.05;
+  let t = now;
+  let lastT = now;
+
+  for(const measure of measures){
+    for(const note of measure){
+      const dur = beatVal(note.t) * beat;
+      if(!isRest(note.t)) playClick(audioCtx, t);
+      lastT = t + dur;
+      t += dur;
+    }
+  }
+
+  const waitMs = (lastT - audioCtx.currentTime) * 1000 + 200;
+  await new Promise(r => setTimeout(r, waitMs));
+
+  btnEl.disabled=false; btnEl.classList.remove('playing'); btnEl.textContent='▶ Escolta de nou';
+}
+
+// ════════════════════════════════════════════════════════
+// APP STATE
+// ════════════════════════════════════════════════════════
+let fragments=[], studentData={}, currentIdx=0;
+
+function initFragments(){
+  fragments=[];
+  for(let i=0;i<5;i++){
+    const correct=genFragment('24');
+    const wrong=mutateMeasures(correct.map(m=>m.map(n=>({...n}))),'24');
+    fragments.push({type:'24',correct,wrong,playCorrect:Math.random()<.5,answered:false,userCorrect:null});
+  }
+  for(let i=0;i<5;i++){
+    const correct=genFragment('68');
+    const wrong=mutateMeasures(correct.map(m=>m.map(n=>({...n}))),'68');
+    fragments.push({type:'68',correct,wrong,playCorrect:Math.random()<.5,answered:false,userCorrect:null});
+  }
+  fragments=shuffle(fragments);
+}
+
+function startExercise(){
+  const nom=document.getElementById('inp-nom').value.trim();
+  const cognom=document.getElementById('inp-cognom').value.trim();
+  const grup=document.getElementById('inp-grup').value;
+  if(!nom||!cognom||!grup){
+    document.getElementById('login-error').textContent='Si us plau, omple tots els camps.';
+    return;
+  }
+  studentData={nom,cognom,grup};
+  document.getElementById('login-section').classList.add('hidden');
+  document.getElementById('exercise-section').style.display='block';
+  initFragments();
+  currentIdx=0;
+  renderScreen(0);
+}
+
+function renderScreen(idx){
+  const frag=fragments[idx];
+  const typeLabel=frag.type==='24'?'2/4':'6/8';
+  const svg=renderFragment(frag.correct, frag.type);
+  const done=frag.answered;
+
+  document.getElementById('frag-screen').innerHTML=`
+    <div class="frag-top">
+      <span class="frag-title">Fragment ${idx+1} <span class="compas-badge">${typeLabel}</span></span>
+      <span class="frag-counter">${idx+1} de 10</span>
+    </div>
+    <div class="mono-wrap">${svg}</div>
+    <div style="margin-bottom:1.1rem;">
+      <button class="btn btn-play" id="btn-play" onclick="listenFrag(${idx},this)">▶ Escolta</button>
+    </div>
+    <div class="answer-area">
+      <span class="answer-label">El que has escoltat coincideix amb la partitura?</span>
+      <button class="btn btn-answer btn-yes" onclick="answer(${idx},true)"  ${done?'disabled':''}>✓ Sí</button>
+      <button class="btn btn-answer btn-no"  onclick="answer(${idx},false)" ${done?'disabled':''}>✗ No</button>
+      ${done?`<span class="feedback ${frag.userCorrect?'correct':'wrong'}">${frag.userCorrect?'✓ Resposta correcta!':'✗ Resposta incorrecta'}</span>`:''}
+    </div>
+    <div class="nav-bar">
+      <button class="btn btn-nav" onclick="goTo(${idx-1})" ${idx===0?'disabled':''}>← Anterior</button>
+      <div class="nav-dots" id="nav-dots"></div>
+      <button class="btn btn-nav" onclick="goTo(${idx+1})" ${idx===9?'disabled':''}>Següent →</button>
+    </div>
+  `;
+
+  // Render dots
+  const dotsEl=document.getElementById('nav-dots');
+  fragments.forEach((f,i)=>{
+    const d=document.createElement('div');
+    d.className='nav-dot'+(i===idx?' current':f.answered?' answered':'');
+    d.title=`Fragment ${i+1}`;
+    d.onclick=()=>goTo(i);
+    dotsEl.appendChild(d);
+  });
+
+  // Auto-show results and submit when all answered
+  const allDone=fragments.every(f=>f.answered);
+  if(allDone){
+    document.getElementById('ornament-submit').style.display='block';
+    document.getElementById('submit-area').style.display='block';
+    document.getElementById('score-val').textContent=fragments.filter(f=>f.userCorrect).length;
+    if(!fragments._submitted){ fragments._submitted=true; submitResults(); }
+  }
+}
+
+function goTo(idx){
+  if(idx<0||idx>9) return;
+  currentIdx=idx;
+  renderScreen(idx);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function listenFrag(idx, btnEl){
+  const frag=fragments[idx];
+  await playFragment(frag.playCorrect?frag.correct:frag.wrong, frag.type, btnEl);
+}
+
+function answer(idx, userSaysMatch){
+  const frag=fragments[idx];
+  if(frag.answered) return;
+  frag.answered=true;
+  frag.userCorrect=(userSaysMatch===frag.playCorrect);
+  renderScreen(idx);
+}
+
+// ════════════════════════════════════════════════════════
+// SUBMIT
+// ════════════════════════════════════════════════════════
+async function submitResults(){
+  const score=fragments.filter(f=>f.userCorrect).length;
+  const details=fragments.map((f,i)=>`F${i+1}:${f.userCorrect?'\u2713':'\u2717'}`).join(' ');
+  const params=new URLSearchParams({
+    action:'save',
+    data:new Date().toLocaleString('ca-ES'),
+    nom:studentData.nom,
+    cognom:studentData.cognom,
+    grup:studentData.grup,
+    puntuacio:score+'/10',
+    detalls:details
+  });
+  document.getElementById('submit-msg').textContent='Enviant resultats\u2026';
+  try {
+    await fetch(SCRIPT_URL+'?'+params.toString(),{method:'GET',mode:'no-cors'});
+    document.getElementById('submit-msg').innerHTML='<span style="color:#2a6e1f;font-weight:600;">\u2713 Resultats enviats! Puntuaci\u00f3: '+score+'/10</span>';
+  } catch(e){
+    document.getElementById('submit-msg').textContent='Puntuaci\u00f3: '+score+'/10  (error en enviar)';
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// ADMIN
+// ════════════════════════════════════════════════════════
+function openAdmin(){
+  document.getElementById('admin-modal').classList.remove('hidden');
+  document.getElementById('admin-pass').value='';
+  document.getElementById('admin-error').textContent='';
+  document.getElementById('admin-login-area').classList.remove('hidden');
+  document.getElementById('admin-results-area').classList.add('hidden');
+}
+function closeAdmin(){ document.getElementById('admin-modal').classList.add('hidden'); }
+function checkAdminPass(){
+  if(document.getElementById('admin-pass').value===ADMIN_PASS){
+    document.getElementById('admin-login-area').classList.add('hidden');
+    document.getElementById('admin-results-area').classList.remove('hidden');
+    loadAdminData();
+  } else {
+    document.getElementById('admin-error').textContent='Contrasenya incorrecta.';
+  }
+}
+async function loadAdminData(){
+  const wrap=document.getElementById('admin-table-wrap');
+  wrap.innerHTML='<p style="font-style:italic;color:#888;">Carregant…</p>';
+  try {
+    const res=await fetch(SCRIPT_URL+'?action=get');
+    const data=await res.json();
+    if(!data||!data.length){ wrap.innerHTML='<p>No hi ha resultats encara.</p>'; return; }
+    let html='<table><tr><th>Data</th><th>Nom</th><th>Cognom</th><th>Grup</th><th>Puntuació</th><th>Detalls</th></tr>';
+    data.forEach(r=>{ html+=`<tr><td>${r[0]||''}</td><td>${r[1]||''}</td><td>${r[2]||''}</td><td>${r[3]||''}</td><td>${r[4]||''}</td><td style="font-size:.73rem">${r[5]||''}</td></tr>`; });
+    wrap.innerHTML=html+'</table>';
+  } catch(e){
+    wrap.innerHTML='<p style="color:var(--burgundy)">No s\'han pogut carregar les dades.</p>';
+  }
+}
+document.getElementById('admin-modal').addEventListener('click',function(e){ if(e.target===this) closeAdmin(); });
+document.getElementById('admin-pass').addEventListener('keydown',e=>{ if(e.key==='Enter') checkAdminPass(); });
+</script>
+</body>
+</html>
